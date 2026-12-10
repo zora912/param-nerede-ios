@@ -1,0 +1,1 @@
+GUNCELLEME: GitHub'da www/index.html ve .github/workflows/build.yml dosyalarini bu zip'tekilerle degistirin (kalem simgesi > hepsini sec > yapistir > Commit). Sonra Actions > APK derle > Run workflow.
