@@ -15,7 +15,7 @@ jobs:
         run: |
           sed -i '' "s/com.cuzdanim.app/$BUNDLE_ID/" capacitor.config.json
           npm install
-          npm install @capacitor/ios
+          npm install @capacitor/ios@6.2.4
           npx cap add ios
           
           for f in ios/App/App/Assets.xcassets/AppIcon.appiconset/*.png; do cp icon.png "$f"; done
