@@ -15,7 +15,9 @@ jobs:
         run: |
           sed -i '' "s/com.cuzdanim.app/$BUNDLE_ID/" capacitor.config.json
           npm install
+          npm install @capacitor/ios
           npx cap add ios
+          
           for f in ios/App/App/Assets.xcassets/AppIcon.appiconset/*.png; do cp icon.png "$f"; done
           /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" ios/App/App/Info.plist
           npx cap sync ios
