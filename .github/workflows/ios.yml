@@ -2,7 +2,7 @@ name: iOS derle
 on: workflow_dispatch
 jobs:
   ios:
-    runs-on: macos-26
+    runs-on: macos-26-intel
     env:
       TEAM_ID: 8T83M9VPU5
       BUNDLE_ID: com.beytullahkocaman.paramnerede
