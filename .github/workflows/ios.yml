@@ -2,7 +2,7 @@ name: iOS derle
 on: workflow_dispatch
 jobs:
   ios:
-    runs-on: macos-26-intel
+    runs-on: macos-26
     env:
       TEAM_ID: 8T83M9VPU5
       BUNDLE_ID: com.beytullahkocaman.paramnerede
@@ -15,11 +15,9 @@ jobs:
         run: |
           sed -i '' "s/com.cuzdanim.app/$BUNDLE_ID/" capacitor.config.json
           npm install
-          npm install @capacitor/ios@6.2.4
           npx cap add ios
-          
           for f in ios/App/App/Assets.xcassets/AppIcon.appiconset/*.png; do cp icon.png "$f"; done
-          /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" ios/App/App/Info.plist || true
           npx cap sync ios
       - name: Apple API anahtari
         env:
@@ -27,12 +25,12 @@ jobs:
         run: |
           mkdir -p ~/private_keys
           printf '%s\n' "$KEY_P8" > ~/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8
-      - name: Arsivle
+      - name: Arsivle (imzasiz)
         working-directory: ios/App
         run: |
           if [ -d App.xcworkspace ]; then WS="-workspace App.xcworkspace"; else WS="-project App.xcodeproj"; fi
-          xcodebuild archive $WS -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath $RUNNER_TEMP/App.xcarchive -allowProvisioningUpdates -authenticationKeyPath $HOME/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8 -authenticationKeyID ${{ secrets.ASC_KEY_ID }} -authenticationKeyIssuerID ${{ secrets.ASC_ISSUER_ID }} DEVELOPMENT_TEAM=$TEAM_ID MARKETING_VERSION=1.0.0 CURRENT_PROJECT_VERSION=${{ github.run_number }}
-      - name: Disari aktar ve TestFlight'a yukle
+          xcodebuild archive $WS -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath $RUNNER_TEMP/App.xcarchive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM=$TEAM_ID MARKETING_VERSION=1.0.0 CURRENT_PROJECT_VERSION=${{ github.run_number }}
+      - name: Imzala ve TestFlight'a yukle
         run: |
           cat > $RUNNER_TEMP/ExportOptions.plist <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
@@ -45,4 +43,4 @@ jobs:
           <key>uploadSymbols</key><true/>
           </dict></plist>
           PLIST
-          xcodebuild archive $WS -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath $RUNNER_TEMP/App.xcarchive -allowProvisioningUpdates -authenticationKeyPath $HOME/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8 -authenticationKeyID ${{ secrets.ASC_KEY_ID }} -authenticationKeyIssuerID ${{ secrets.ASC_ISSUER_ID }} DEVELOPMENT_TEAM=$TEAM_ID PRODUCT_BUNDLE_IDENTIFIER=$BUNDLE_ID CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY="Apple Distribution" 'CODE_SIGN_IDENTITY[sdk=iphoneos*]=Apple Distribution' MARKETING_VERSION=1.0.0 CURRENT_PROJECT_VERSION=${{ github.run_number }}
+          xcodebuild -exportArchive -archivePath $RUNNER_TEMP/App.xcarchive -exportPath $RUNNER_TEMP/export -exportOptionsPlist $RUNNER_TEMP/ExportOptions.plist -allowProvisioningUpdates -authenticationKeyPath $HOME/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8 -authenticationKeyID ${{ secrets.ASC_KEY_ID }} -authenticationKeyIssuerID ${{ secrets.ASC_ISSUER_ID }}
