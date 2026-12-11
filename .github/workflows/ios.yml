@@ -1,4 +1,4 @@
-ame: iOS derle
+name: iOS derle
 on: workflow_dispatch
 jobs:
   ios:
@@ -49,4 +49,3 @@ jobs:
           </dict></plist>
           PLIST
           xcodebuild -exportArchive -archivePath $RUNNER_TEMP/App.xcarchive -exportPath $RUNNER_TEMP/export -exportOptionsPlist $RUNNER_TEMP/ExportOptions.plist -allowProvisioningUpdates -authenticationKeyPath $HOME/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8 -authenticationKeyID ${{ secrets.ASC_KEY_ID }} -authenticationKeyIssuerID ${{ secrets.ASC_ISSUER_ID }}
-
