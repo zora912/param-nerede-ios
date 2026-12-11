@@ -1,9 +1,10 @@
-name: iOS derle
+ame: iOS derle
 on: workflow_dispatch
 jobs:
   ios:
     runs-on: macos-26-intel
     env:
+      LANG: en_US.UTF-8
       TEAM_ID: 8T83M9VPU5
       BUNDLE_ID: com.beytullahkocaman.paramnerede
     steps:
@@ -15,21 +16,25 @@ jobs:
         run: |
           sed -i '' "s/com.cuzdanim.app/$BUNDLE_ID/" capacitor.config.json
           npm install
+          npm install @capacitor/ios@^6.1.0 --no-save
           npx cap add ios
           for f in ios/App/App/Assets.xcassets/AppIcon.appiconset/*.png; do cp icon.png "$f"; done
           /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" ios/App/App/Info.plist || true
           npx cap sync ios
+          ls ios/App
+          xcodebuild -version
       - name: Apple API anahtari
         env:
           KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
           mkdir -p ~/private_keys
           printf '%s\n' "$KEY_P8" > ~/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8
+          test -s ~/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8
       - name: Arsivle (imzasiz)
         working-directory: ios/App
         run: |
           if [ -d App.xcworkspace ]; then WS="-workspace App.xcworkspace"; else WS="-project App.xcodeproj"; fi
-          xcodebuild archive $WS -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath $RUNNER_TEMP/App.xcarchive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM=$TEAM_ID MARKETING_VERSION=1.0.0 CURRENT_PROJECT_VERSION=${{ github.run_number }}
+          xcodebuild archive $WS -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath $RUNNER_TEMP/App.xcarchive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM=$TEAM_ID TARGETED_DEVICE_FAMILY=1 ENABLE_USER_SCRIPT_SANDBOXING=NO MARKETING_VERSION=1.0.0 CURRENT_PROJECT_VERSION=${{ github.run_number }}
       - name: Imzala ve TestFlight'a yukle
         run: |
           cat > $RUNNER_TEMP/ExportOptions.plist <<PLIST
@@ -44,3 +49,4 @@ jobs:
           </dict></plist>
           PLIST
           xcodebuild -exportArchive -archivePath $RUNNER_TEMP/App.xcarchive -exportPath $RUNNER_TEMP/export -exportOptionsPlist $RUNNER_TEMP/ExportOptions.plist -allowProvisioningUpdates -authenticationKeyPath $HOME/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8 -authenticationKeyID ${{ secrets.ASC_KEY_ID }} -authenticationKeyIssuerID ${{ secrets.ASC_ISSUER_ID }}
+
