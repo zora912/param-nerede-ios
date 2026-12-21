@@ -179,7 +179,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');
 if(e.target.id==='bg'){$('#sheet').innerHTML='';return}
 if(!t)return;const d=t.dataset;
 if(t.id==='add'){if(tab==='birikim')openPick();else openSheet(tab==='odeme'||tab==='takvim'?'odeme':mode==='odeme'?'gider':mode)}
-else if(d.pk){d.pk==='goal'?openGoal():openAsset()}else if(d.ea){openAsset(d.ea)}else if(d.da){S.assets=S.assets.filter(x=>x.id!==d.da);save();render()}else if(d.dg){S.goals=S.goals.filter(x=>x.id!==d.dg);save();render()}else if(d.gd){openMoney(d.gd,1)}else if(d.gw){openMoney(d.gw,-1)}else if(d.a){authView(d.a)}else if(t.id==='out'){logout()}else if(t.id==='pal'){openTheme()}else if(t.id==='priv'){openPriv()}else if(d.ac){S.accent=d.ac;save();applyTheme();openTheme();render()}else if(d.close){$('#sheet').innerHTML=''}else if(d.t){tab=d.t;render()}
+else if(d.pk){d.pk==='goal'?openGoal():openAsset()}else if(d.ea){openAsset(d.ea)}else if(d.da){S.assets=S.assets.filter(x=>x.id!==d.da);save();render()}else if(d.dg){S.goals=S.goals.filter(x=>x.id!==d.dg);save();render()}else if(d.gd){openMoney(d.gd,1)}else if(d.gw){openMoney(d.gw,-1)}else if(t.id==='pal'){openTheme()}else if(t.id==='priv'){openPriv()}else if(d.ac){S.accent=d.ac;save();applyTheme();openTheme();render()}else if(d.close){$('#sheet').innerHTML=''}else if(d.t){tab=d.t;render()}
 else if(d.m){cur.setMonth(cur.getMonth()+ +d.m);render()}
 else if(d.day){sel=d.day;render()}
 else if(d.mode){openSheet(d.mode)}
@@ -189,34 +189,14 @@ else if(d.paid){const q=S.pays.find(x=>x.id===d.paid);S.tx.push({id:uid(),type:'
 if(q.repeat){q.date=addMonth(q.date);q.notified=false}else q.done=true;save();toast('Ödeme gider olarak kaydedildi');render()}
 else if(t.id==='bell'){if(NLN()){askPerm();toast('Bildirimler açık. Ödeme saatinde telefon haber verir.')}else if('Notification' in window&&Notification.permission!=='granted'){askPerm()}else toast('Bildirimler açık. Uygulama açıkken ödeme saatinde haber verilir.')}
 });
-document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='af')return doAuth(e.target);if(e.target.id==='gf')return saveGoal(e.target);if(e.target.id==='mf')return saveMoney(e.target);if(e.target.id==='asf')return saveAsset(e.target);const f=Object.fromEntries(new FormData(e.target)),rec=!!f.rec,amt=parseFloat(f.amt);
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='gf')return saveGoal(e.target);if(e.target.id==='mf')return saveMoney(e.target);if(e.target.id==='asf')return saveAsset(e.target);const f=Object.fromEntries(new FormData(e.target)),rec=!!f.rec,amt=parseFloat(f.amt);
 if(f.cat==='__o'){f.cat=(f.custom||'').trim()||'Diğer';const tp=mode==='gelir'?'gelir':'gider';if(f.cat!=='Diğer'&&!(tp==='gelir'?INC:EXC)[f.cat]&&!(S.cust[tp]=S.cust[tp]||[]).includes(f.cat))S.cust[tp].push(f.cat)}
 if(mode==='odeme'){S.pays.push({id:uid(),title:f.note,amt,cat:f.cat,date:f.date,time:f.time,repeat:rec,done:false,notified:false});toast('Hatırlatıcı eklendi: '+f.date.split('-').reverse().join('.')+' '+f.time)}
 else{S.tx.push({id:uid(),type:mode,amt,cat:f.cat,note:f.note,date:f.date,rec});ensureRec()}
 save();$('#sheet').innerHTML='';const d=new Date(f.date+'T00:00');cur=new Date(d.getFullYear(),d.getMonth(),1);render()});
 const nav=$('nav');
-const hex=b=>[...new Uint8Array(b)].map(x=>p(x.toString(16))).join('');
-async function hash(pw,salt){const en=new TextEncoder(),k=await crypto.subtle.importKey('raw',en.encode(pw),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:en.encode(salt),iterations:120000},k,256))}
 const users=()=>{try{return JSON.parse(LS.g('cuzdan_users')||'{}')}catch(e){return {}}};
 function loadUser(u){U=u;LS.s('cuzdan_sess',u);let d=null;try{d=JSON.parse(LS.g('cuzdan_d_'+u)||'null')}catch(e){}S=d||{tx:[],pays:[]};S.tx=S.tx||[];S.pays=S.pays||[];S.goals=S.goals||[];S.assets=S.assets||[];S.cust=S.cust||{gelir:[],gider:[]};ensureRec();applyTheme();nav.style.display='flex';tab='ozet';render();setTimeout(check,500);schedNative()}
-function logout(){U=null;S={tx:[],pays:[],cust:{gelir:[],gider:[]}};LS.d('cuzdan_sess');document.documentElement.dataset.accent='mor';$('#sheet').innerHTML='';authView('giris');toast('Çıkış yapıldı')}
-function authView(m){nav.style.display='none';const reg=m==='kayit',first=reg&&!Object.keys(users()).length&&LS.g('cuzdan');
-$('#app').innerHTML=`<div class="hero" style="margin-top:6vh;text-align:center"><div style="font-size:42px">💜</div><div class="big" style="font-size:26px">Param Nerede : Takip et</div><div class="lbl">Gelir ve giderlerinizi takip edin</div></div>
-<form class="card" id="af"><div class="seg"><button type="button" data-a="giris" class="${reg?'':'on'}">Giriş yap</button><button type="button" data-a="kayit" class="${reg?'on':''}">Kayıt ol</button></div>
-<label>Kullanıcı adı</label><input name="u" autocomplete="username" autocapitalize="none" required minlength="3" maxlength="20">
-<label>Şifre</label><input name="pw" type="password" autocomplete="${reg?'new-password':'current-password'}" required minlength="6">
-${reg?'<label>Şifre (tekrar)</label><input name="pw2" type="password" autocomplete="new-password" required minlength="6">':''}
-<div id="aerr" class="late" style="margin-top:10px;font-size:13px;font-weight:700"></div>
-<button class="go">${reg?'Hesap oluştur':'Giriş yap'}</button>
-<p class="empty" style="font-size:12px">Hesaplar bu cihazda saklanır. Şifre sıfırlanamaz, güvenli bir yere not edin.${first?' Mevcut kayıtlarınız ilk hesabınıza aktarılacak.':''}</p>
-<p class="empty" style="font-size:12px;padding-top:0"><a href="${PRIV}" target="_blank" rel="noopener" style="color:var(--acc);font-weight:700">Gizlilik Politikası</a></p></form>`}
-async function doAuth(f){const u=f.u.value.trim().toLowerCase(),pw=f.pw.value,err=m=>{$('#aerr').textContent=m},us=users(),reg=!!f.pw2;
-if(!/^[a-z0-9_.çğıöşü]{3,20}$/.test(u))return err('Kullanıcı adı 3-20 karakter olmalı: harf, rakam, _ veya .');
-try{if(reg){if(pw!==f.pw2.value)return err('Şifreler aynı değil.');if(us[u])return err('Bu kullanıcı adı alınmış.');
-const salt=uid()+uid(),h=await hash(pw,salt);us[u]={salt,h};LS.s('cuzdan_users',JSON.stringify(us));
-if(Object.keys(us).length===1){const old=LS.g('cuzdan');if(old)LS.s('cuzdan_d_'+u,old)}}
-else{const r=us[u];if(!r||await hash(pw,r.salt)!==r.h)return err('Kullanıcı adı veya şifre hatalı.')}
-loadUser(u)}catch(e){err('Bu tarayıcı şifre korumasını desteklemiyor.')}}
 const goal=g=>{const pc=g.target?Math.min(100,Math.round(g.saved/g.target*100)):0,rem=Math.max(0,g.target-g.saved);let hint='';
 if(g.date&&rem>0){const m=Math.max(1,Math.ceil((new Date(g.date+'T00:00')-new Date())/2592e6));hint='Hedef '+g.date.split('-').reverse().join('.')+' için ayda '+fmt(Math.ceil(rem/m))}
 return `<div class="card"><div class="row" style="border:0;padding:0"><div class="ico" style="background:var(--bg)">${g.icon||'🎯'}</div><div class="m"><b>${esc(g.name)}</b><small>${fmt(g.saved)} / ${fmt(g.target)}</small></div><div class="amt ${pc>=100?'inc':''}">%${pc}</div><button class="x" data-dg="${g.id}" aria-label="Sil">×</button></div>
